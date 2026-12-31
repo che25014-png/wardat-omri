@@ -39,9 +39,11 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
 #stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;
  -webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
 #stage canvas.drag{cursor:grabbing}#stage canvas.hot{cursor:pointer}
+#still{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
 #wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--petal);font-size:16px;padding:16px;text-align:center}
 #spin{position:absolute;bottom:14px;left:16px;display:flex;align-items:center;gap:8px;padding:0 16px;min-height:44px;font-size:14px;
  background:var(--deep);color:var(--petal);border:0}
+#spin[hidden]{display:none}
 #spin svg{width:14px;height:14px;fill:currentColor}
 #words{padding-inline:max(20px,6vw)}
 #hero{min-height:48vh;min-height:48svh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-block:18px 40px}
@@ -49,7 +51,7 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
 #hero p{max-width:32em;color:var(--petal)}
 #act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:6px}
 #throw{background:var(--pollen);color:#2b0713;border:0}
-#throw:hover{background:#ff8048}
+#throw:hover{background:#ff8048}#throw[hidden]{display:none}
 #count{color:var(--white);font-size:16px}
 #count bdi{font-weight:500;font-size:21px;font-variant-numeric:tabular-nums;display:inline-block;min-width:4.9em;text-align:right}
 .leaf{min-height:48vh;min-height:48svh;display:flex;flex-direction:column;justify-content:center;padding-block:8px 32px;opacity:.5;transition:opacity .5s}
@@ -61,6 +63,7 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
  #stage::before{background:radial-gradient(ellipse 44% 66% at 27% 48%,#a3174f 0,#7a1040 40%,transparent 100%)}
  #stage::after{display:none}
  #stage canvas{-webkit-mask-image:none;mask-image:none}
+ #still{width:54%;height:92%}
  #spin{left:32px;bottom:28px}
  #words{grid-area:1/1;z-index:1;width:44%;margin-inline-start:0;padding-inline:max(5vw,32px) 0;pointer-events:none}
  #words button{pointer-events:auto}
@@ -341,7 +344,13 @@ const frame=ms=>{
 };
 requestAnimationFrame(frame);
 };
-try{if(!window.THREE)throw 0;start()}catch(e){$('#wait').textContent='الوردة ما طلعت على هذا المتصفح. جربي تفتحين الصفحة من Chrome أو Safari، والكلام إلچ باقي جوه.';console.error(e)}
+try{if(!window.THREE)throw 0;start()}catch(e){
+ /* no 3D on this phone: show the filmed 360 turn instead */
+ console.warn(e);document.querySelectorAll('#stage canvas').forEach(c=>c.remove());$('#spin').hidden=true;$('#throw').hidden=true;
+ const im=new Image();im.id='still';im.alt='وردة ليلي وردية تفتر ٣٦٠ درجة';
+ im.onload=()=>$('#wait').remove();im.onerror=()=>{im.remove();$('#wait').textContent='الوردة ما طلعت على هذا المتصفح، والكلام إلچ باقي جوه.'};
+ im.src='flower.webp';$('#stage').prepend(im);
+}
 look();
 }
 </script>
